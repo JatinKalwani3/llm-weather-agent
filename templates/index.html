@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather AI Agent</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            width: 90%;
+            max-width: 550px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        p {
+            text-align: center;
+            color: #666;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #clearBtn {
+            background: #64748b;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Weather AI Agent</h1>
+
+        <p>Ask me about the current weather in any city.</p>
+
+        <input
+            type="text"
+            id="question"
+            placeholder="Example: Tell me the weather in Jaipur"
+        >
+
+        <div class="buttons">
+            <button id="submitBtn" onclick="askWeather()">
+                Submit
+            </button>
+
+            <button id="clearBtn" onclick="clearChat()">
+                Clear
+            </button>
+        </div>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+        async function askWeather() {
+
+            const question = document.getElementById("question").value.trim();
+            const result = document.getElementById("result");
+            const submitBtn = document.getElementById("submitBtn");
+
+            if (!question) {
+                result.textContent = "Please enter a question.";
+                return;
+            }
+
+            submitBtn.disabled = true;
+            result.textContent = "Getting weather information...";
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Something went wrong.");
+                }
+
+                result.innerHTML = (data.response || data.error || "No response received.")
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+
+            } catch (error) {
+                result.textContent = "Error: " + error.message;
+            }
+
+            finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        function clearChat() {
+            document.getElementById("question").value = "";
+            document.getElementById("result").textContent = "";
+        }
+    </script>
+
+</body>
+</html>
